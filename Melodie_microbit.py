@@ -1,25 +1,103 @@
-melodie = [262, 330, 392, 440, 392, 330, 294, 262, 330, 392, 523, 494, 440, 392, 330]
-delky = [2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 3, 1, 2, 2, 4]
-krok_ms = 160
+# We Wish You a Merry Christmas (delsi verze) pro MakeCode micro:bit - Python
+melodie = [
+    # 1. cast: We wish you a Merry Christmas (3x) + And a Happy New Year
+    262,
+    349, 349, 392, 349, 330,
+    294, 294, 294,
+    392, 392, 440, 392, 349,
+    330, 262, 262,
+    440, 440, 466, 440, 392,
+    349, 294, 262, 262,
+    294, 392, 330, 349,
+
+    # 2. cast: Good tidings we bring to you and your kin
+    262,
+    349, 349, 349,
+    330, 330,
+    349, 330, 294,
+    262,
+    392, 440, 392, 349,
+    523, 262, 262, 262,
+    294, 392, 330, 349,
+
+    # 3. cast: Zaver - We wish you a Merry Christmas...
+    262,
+    349, 349, 392, 349, 330,
+    294, 294, 294,
+    392, 392, 440, 392, 349,
+    330, 262, 262,
+    440, 440, 466, 440, 392,
+    349, 294, 262, 262,
+    294, 392, 330, 349
+]
+
+delky = [
+    # 1. cast
+    2,
+    2, 1, 1, 1, 1,
+    2, 2, 2,
+    2, 1, 1, 1, 1,
+    2, 2, 2,
+    2, 1, 1, 1, 1,
+    2, 2, 1, 1,
+    2, 2, 2, 4,
+
+    # 2. cast
+    2,
+    2, 2, 2,
+    4, 2,
+    2, 2, 2,
+    4,
+    2, 2, 2, 2,
+    2, 2, 1, 1,
+    2, 2, 2, 4,
+
+    # 3. cast
+    2,
+    2, 1, 1, 1, 1,
+    2, 2, 2,
+    2, 1, 1, 1, 1,
+    2, 2, 2,
+    2, 1, 1, 1, 1,
+    2, 2, 1, 1,
+    2, 2, 2, 5
+]
+
+krok_ms = 200
 bezi = False
 stop = False
 
-def hvezdy(faze: number):
+def vanocni_stromecek(faze: number):
     basic.clear_screen()
-    x1 = (faze * 2) % 5
-    x2 = (faze * 3 + 1) % 5
-    led.plot_brightness(x1, 0, 255)
-    led.plot_brightness(x2, 1, 140)
+    # Blikajici hvezda na spicce
+    led.plot_brightness(2, 0, 255 if faze % 2 == 0 else 110)
 
-def vlak(pozice: number):
+    # Koruna stromecku
+    led.plot_brightness(1, 1, 85)
+    led.plot_brightness(2, 1, 85)
+    led.plot_brightness(3, 1, 85)
+
     for x in range(5):
-        for y in range(2, 5):
-            led.plot_brightness(x, y, 0)
-    hlava = pozice % 5
-    ocas = (pozice + 4) % 5
-    led.plot_brightness(hlava, 3, 255)
-    led.plot_brightness(ocas, 3, 110)
-    led.plot_brightness(hlava, 4, 60)
+        led.plot_brightness(x, 2, 85)
+        led.plot_brightness(x, 3, 85)
+
+    # Kmen stromecku
+    led.plot_brightness(2, 4, 140)
+
+    # Stridave blikajici ozdoby ve 3 fazich
+    stav = faze % 3
+    if stav == 0:
+        led.plot_brightness(1, 2, 255)
+        led.plot_brightness(3, 3, 255)
+        led.plot_brightness(2, 1, 255)
+    elif stav == 1:
+        led.plot_brightness(3, 2, 255)
+        led.plot_brightness(1, 3, 255)
+        led.plot_brightness(0, 3, 255)
+    else:
+        led.plot_brightness(2, 2, 255)
+        led.plot_brightness(4, 3, 255)
+        led.plot_brightness(1, 1, 255)
 
 def spust():
     global bezi, stop
@@ -28,7 +106,7 @@ def spust():
     bezi = True
     stop = False
 
-    basic.show_string("VLAK", 85)
+    basic.show_string("XMAS", 75)
     if stop:
         bezi = False
         return
@@ -36,17 +114,16 @@ def spust():
     for i in range(len(melodie)):
         if stop:
             break
-        hvezdy(i)
-        vlak(i)
-        delka_ton = delky[i] * krok_ms - 25
+        vanocni_stromecek(i)
+        delka_ton = delky[i] * krok_ms - 30
         if delka_ton < 40:
             delka_ton = 40
         music.play_tone(melodie[i], delka_ton)
-        basic.pause(25)
+        basic.pause(30)
 
     if not stop:
-        basic.show_icon(IconNames.HAPPY)
-        basic.pause(1000)
+        basic.show_icon(IconNames.HEART)
+        basic.pause(1200)
 
     basic.clear_screen()
     bezi = False
